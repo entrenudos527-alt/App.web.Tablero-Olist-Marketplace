@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tablero analítico del marketplace Olist: ventas, entregas y satisfacción.">
+  <title>Tablero Olist · Marketplace</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor cabecera-contenido">
+      <div>
+        <h1>Tablero Olist · Marketplace</h1>
+        <p class="subtitulo">Ventas, entregas y satisfacción · 2016 a 2018</p>
+      </div>
+      <p class="fuente-datos">Modelo estrella en Supabase</p>
+    </div>
+  </header>
+
+  <main class="contenedor principal">
+    <div id="aviso-error" class="aviso-error" role="alert" hidden></div>
+
+    <section class="barra-filtros" aria-label="Filtros del tablero">
+      <div class="filtro">
+        <label for="filtro-anio">Año de compra</label>
+        <select id="filtro-anio" name="anio" disabled>
+          <option value="">Todos</option>
+        </select>
+      </div>
+      <div class="filtro">
+        <label for="filtro-estado">Estado del cliente</label>
+        <select id="filtro-estado" name="estado" disabled>
+          <option value="">Todos</option>
+        </select>
+      </div>
+      <button type="button" id="boton-limpiar" class="boton-limpiar" disabled>Limpiar filtros</button>
+      <p id="estado-carga" class="estado-carga" role="status" aria-live="polite">Cargando datos...</p>
+      <p id="resumen-filtros" class="resumen-filtros">Filtros aplicados: año Todos · estado Todos</p>
+    </section>
+
+    <section class="indicadores" aria-label="Indicadores principales">
+      <article class="tarjeta indicador">
+        <p class="indicador-valor" id="indicador-ventas">—</p>
+        <p class="indicador-nombre">Ventas</p>
+        <p class="indicador-detalle" id="indicador-flete">Flete: —</p>
+      </article>
+      <article class="tarjeta indicador">
+        <p class="indicador-valor" id="indicador-pedidos">—</p>
+        <p class="indicador-nombre">Pedidos</p>
+      </article>
+      <article class="tarjeta indicador">
+        <p class="indicador-valor" id="indicador-ticket">—</p>
+        <p class="indicador-nombre">Ticket promedio</p>
+      </article>
+      <article class="tarjeta indicador">
+        <p class="indicador-valor" id="indicador-clientes">—</p>
+        <p class="indicador-nombre">Clientes</p>
+      </article>
+      <article class="tarjeta indicador">
+        <p class="indicador-valor" id="indicador-calificacion">—</p>
+        <p class="indicador-nombre">Calificación promedio</p>
+      </article>
+      <article class="tarjeta indicador">
+        <p class="indicador-valor" id="indicador-tardias">—</p>
+        <p class="indicador-nombre">Entregas tardías</p>
+      </article>
+    </section>
+
+    <section class="preguntas-grid" aria-label="Preguntas de negocio">
+      <article class="tarjeta pregunta pregunta-1">
+        <h2>¿Cuánto vendemos y cómo evolucionan las ventas mes a mes?</h2>
+        <div class="grafico-contenedor">
+          <canvas id="grafico-1" role="img" aria-label="Evolución mensual de las ventas"></canvas>
+        </div>
+        <p class="lectura" id="lectura-1">Cargando datos...</p>
+      </article>
+
+      <article class="tarjeta pregunta">
+        <h2>¿Qué categorías concentran las ventas? (Pareto)</h2>
+        <div class="grafico-contenedor alto">
+          <canvas id="grafico-2" role="img" aria-label="Diez categorías con más ventas y porcentaje acumulado"></canvas>
+        </div>
+        <p class="lectura" id="lectura-2">Cargando datos...</p>
+      </article>
+
+      <article class="tarjeta pregunta">
+        <h2>¿En qué estados de Brasil están nuestros clientes?</h2>
+        <div class="grafico-contenedor">
+          <canvas id="grafico-3" role="img" aria-label="Ventas por estado del cliente"></canvas>
+        </div>
+        <p class="lectura" id="lectura-3">Cargando datos...</p>
+      </article>
+
+      <article class="tarjeta pregunta">
+        <h2>¿Cómo pagan los clientes?</h2>
+        <div class="grafico-contenedor">
+          <canvas id="grafico-4" role="img" aria-label="Porcentaje de pedidos por tipo de pago"></canvas>
+        </div>
+        <p class="lectura" id="lectura-4">Cargando datos...</p>
+      </article>
+
+      <article class="tarjeta pregunta">
+        <h2>¿Entregamos a tiempo?</h2>
+        <div class="grafico-contenedor">
+          <canvas id="grafico-5" role="img" aria-label="Días promedio de entrega y porcentaje de entregas tardías por mes"></canvas>
+        </div>
+        <p class="lectura" id="lectura-5">Cargando datos...</p>
+      </article>
+
+      <article class="tarjeta pregunta">
+        <h2>¿Qué tan satisfechos quedan los clientes y cuánto pesa una entrega tardía?</h2>
+        <div class="satisfaccion-layout">
+          <div class="grafico-contenedor satisfaccion-grafico">
+            <canvas id="grafico-6" role="img" aria-label="Distribución de calificaciones de 1 a 5"></canvas>
+          </div>
+          <div class="satisfaccion-cifras">
+            <div class="cifra-secundaria a-tiempo">
+              <p class="cifra-secundaria-valor" id="promedio-a-tiempo">—</p>
+              <p class="cifra-secundaria-nombre">Calificación con entrega a tiempo</p>
+            </div>
+            <div class="cifra-secundaria tardio">
+              <p class="cifra-secundaria-valor" id="promedio-tardio">—</p>
+              <p class="cifra-secundaria-nombre">Calificación con entrega tardía</p>
+            </div>
+          </div>
+        </div>
+        <p class="lectura" id="lectura-6">Cargando datos...</p>
+      </article>
+
+      <article class="tarjeta pregunta pregunta-7">
+        <h2>¿Quiénes son los vendedores que más venden?</h2>
+        <div class="tabla-contenedor">
+          <table class="tabla-vendedores">
+            <thead>
+              <tr>
+                <th scope="col" class="posicion">Posición</th>
+                <th scope="col">Código del vendedor</th>
+                <th scope="col">Ciudad</th>
+                <th scope="col">Estado</th>
+                <th scope="col" class="num">Ventas</th>
+                <th scope="col" class="num">Pedidos</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-vendedores-cuerpo">
+              <tr>
+                <td colspan="6" class="tabla-vacia">Cargando datos...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="lectura" id="lectura-7">Cargando datos...</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor pie-contenido">
+      <p>Universidad Fundepos · Técnico en IA Empresarial · Módulo 4</p>
+      <p>Consulta: <span id="fecha-consulta">—</span></p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="{{ url_for('static', filename='js/graficos.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/tablero.js') }}"></script>
+</body>
+</html>
